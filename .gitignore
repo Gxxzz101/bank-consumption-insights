@@ -1,0 +1,13 @@
+.DS_Store
+.env*
+*.zip
+*.pdf
+*.log
+.idea/
+.vscode/
+*.iml
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
