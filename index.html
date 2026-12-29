@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>银行消费智能分析</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#152d34;font:16px/1.65 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:5vw 4vw}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header,small{font-size:13px;color:#486460;letter-spacing:.05em}h1{font-size:clamp(27px,5vw,46px);margin:.5em 0}h2{font-size:22px;margin:0}nav{justify-content:start;margin-bottom:20px}button,input,select{font:inherit;padding:9px 13px;border:1px solid #c6d3ce;border-radius:9px;background:white;color:inherit;max-width:100%}button{cursor:pointer}button:hover{border-color:#008976}button[aria-pressed=true],.primary{background:#234d8b;color:white}button:disabled{opacity:.55;cursor:default}section{background:white;border-radius:20px;padding:clamp(18px,4vw,40px);box-shadow:0 8px 32px #183a3410}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:24px 0}.stats div{background:#e7f4ef;padding:12px;border-radius:12px}b{display:block;font-size:clamp(18px,3vw,29px)}.line{padding:16px 0;border-top:1px solid #dce5df}input[type=number]{width:90px}progress{width:100%;accent-color:#147968}output{display:block;color:#234d8b;margin-top:16px}footer{margin-top:22px;color:#486460;font-size:14px}
+</style>
+<main><header>郭兆轩　/　PRODUCT & ANALYTICS <span>课程作品集　·　模拟数据</span></header>
+<h1>银行消费智能分析</h1>
+<section>
+<div class="row"><h2>营销建议复核</h2><select id="group" aria-label="客群"><option>近期活跃</option><option>高消费沉默</option></select></div>
+<p>近 90 天消费概况 · 每组 3 位模拟客户</p><div class="stats" id="rfm"></div>
+<div id="offer"></div><progress id="score" max="100"></progress>
+<p><small>倾向分为预设示例，仅供排序。请核对依据后选择处理方式。</small></p>
+<div class="row"><select id="decision" aria-label="复核选择"><option value="">请选择复核意见</option><option>通过建议</option><option>退回 · 数据不足</option><option>退回 · 优惠不匹配</option></select><button class="primary" id="review" disabled>记录复核</button></div>
+<output id="note"></output></section>
+<footer>毕业设计 · UI/UX 负责人 · 模拟数据，刷新即可重置。</footer></main>
+<script>
+const el=id=>document.getElementById(id)
+function stats(id,values){
+ el(id).innerHTML=values.map(([label,n])=>'<div><small>'+label+'</small><b>'+n+'</b></div>').join('')
+}
+const cohorts=[
+ {rows:[[2,17,410],[4,12,320],[6,16,350]],score:82,offer:'日常支付券 · 近期交易频繁，先核实同类优惠是否已领取。'},
+ {rows:[[42,4,980],[60,3,850],[51,5,1230]],score:46,offer:'回访优惠 · 历史金额较高，但近期缺少交易，建议先核实活跃状态。'}
+]
+const reviews={},group=el('group'),decision=el('decision')
+function segment(){
+ const i=group.selectedIndex,c=cohorts[i]
+ stats('rfm',['距上次消费','人均笔数','人均金额'].map((l,k)=>[l,c.rows.reduce((s,r)=>s+r[k],0)/c.rows.length+[' 天',' 笔',' RM'][k]]))
+ el('offer').textContent='倾向分 '+c.score+'/100　'+c.offer
+ el('score').value=c.score
+ decision.value=''
+ el('review').disabled=true
+ el('note').textContent=reviews[i]||'待人工复核'
+}
+group.onchange=segment
+decision.onchange=()=>el('review').disabled=!decision.value
+el('review').onclick=()=>{if(decision.value){reviews[group.selectedIndex]='已记录 · '+decision.value;segment()}}
+segment()
+</script></html>
